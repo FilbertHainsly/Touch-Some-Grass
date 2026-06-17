@@ -47,16 +47,27 @@ class AlbumProvider extends ChangeNotifier {
 
   List<PhotoEntry> _entries = [];
   bool _isLoading = false;
+  String? _uid;
 
   List<PhotoEntry> get entries    => _entries;
   bool             get isLoading  => _isLoading;
+
+  void updateUid(String? newUid) {
+    if (_uid != newUid) {
+      _uid = newUid;
+      _entries.clear();
+      notifyListeners();
+    }
+  }
+
+  String get _storageKey => _uid != null ? '${_kEntriesKey}_$_uid' : _kEntriesKey;
 
   Future<void> loadPhotos() async {
     _isLoading = true;
     notifyListeners();
 
     final prefs = await SharedPreferences.getInstance();
-    final raw   = prefs.getStringList(_kEntriesKey) ?? [];
+    final raw   = prefs.getStringList(_storageKey) ?? [];
 
     _entries = raw
         .map((s) {
@@ -175,8 +186,10 @@ class AlbumProvider extends ChangeNotifier {
       }
 
       final Position pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-        timeLimit: const Duration(seconds: 8),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 8),
+        ),
       );
 
       // Konversi koordinat → nama kota (geocoding)
@@ -205,7 +218,7 @@ class AlbumProvider extends ChangeNotifier {
   Future<void> _persist() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
-      _kEntriesKey,
+      _storageKey,
       _entries.map((e) => jsonEncode(e.toJson())).toList(),
     );
   }

@@ -152,7 +152,7 @@ class _CategoryChipsState extends State<_CategoryChips> {
                   provider.search(cat);
                 }
               },
-              selectedColor: const Color(0xFF4CAF50).withOpacity(0.2),
+              selectedColor: const Color(0xFF4CAF50).withValues(alpha: 0.2),
               checkmarkColor: const Color(0xFF2E7D32),
             ),
           );
@@ -220,7 +220,7 @@ class _CommunityCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF4CAF50).withOpacity(0.1),
+                          color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(

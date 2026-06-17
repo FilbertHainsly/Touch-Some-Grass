@@ -10,7 +10,7 @@ const int _kRestChunkSeconds = 2 * 60;
 const int _kLongBreakSeconds = 120 * 60;
 const int _kOverloadSeconds  = 180 * 60;
 
-const int _kMinTargetMinutes = 60;
+const int _kMinTargetMinutes = 30;
 const int _kMaxTargetMinutes = 8 * 60;
 const int _kTargetStepMinutes = 30;
 
@@ -272,10 +272,7 @@ class TimerProvider extends ChangeNotifier {
     await _stopAmbientAudio();
     final points = earnedPoints;
     final minutes = elapsedMinutes;
-    _state = TimerState.stopped;
-    _phase = TimerPhase.work;
-    _workChunkSeconds = 0;
-    _restSeconds = 0;
+    _resetSession();
     notifyListeners();
     return <String, int>{'points': points, 'minutes': minutes};
   }

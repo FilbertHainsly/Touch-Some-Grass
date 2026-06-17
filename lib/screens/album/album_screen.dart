@@ -73,7 +73,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
                   leading: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(Icons.camera_alt, color: AppColors.primaryDark),
@@ -89,7 +89,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
                   leading: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.blue.withOpacity(0.1),
+                      color: Colors.blue.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(Icons.photo_library, color: Colors.blue),
@@ -364,7 +364,7 @@ class _AlbumScreenState extends State<AlbumScreen> {
           Container(
             width: 120, height: 120,
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: AppColors.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Center(child: Text('📸', style: TextStyle(fontSize: 50))),
@@ -435,7 +435,7 @@ class _PhotoTile extends StatelessWidget {
               Positioned(
                 left: 0, right: 0, bottom: 0,
                 child: Container(
-                  color: AppColors.black.withOpacity(0.45),
+                  color: AppColors.black.withValues(alpha: 0.45),
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                   child: Row(
                     children: [

@@ -14,21 +14,33 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final _formKey    = GlobalKey<FormState>();
-  final _nameCtrl   = TextEditingController();
-  final _roleCtrl   = TextEditingController();
-  bool _isEditing   = false;
-  bool _isSaving    = false;
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _roleCtrl = TextEditingController();
+  bool _isEditing = false;
+  bool _isSaving = false;
 
   String _selectedEmoji = '🌿';
   static const List<String> _emojiOptions = [
-    '👨‍💻', '☕', '🌿', '🦊', '🎮',
-    '🎨', '📚', '🏃', '🧘', '🌸',
+    '👨‍💻',
+    '☕',
+    '🌿',
+    '🦊',
+    '🎮',
+    '🎨',
+    '📚',
+    '🏃',
+    '🧘',
+    '🌸',
   ];
 
   final _roleOptions = [
-    'Member', 'Mahasiswa', 'Karyawan',
-    'Freelancer', 'Pengajar', 'Wirausaha',
+    'Member',
+    'Mahasiswa',
+    'Karyawan',
+    'Freelancer',
+    'Pengajar',
+    'Wirausaha',
   ];
 
   @override
@@ -52,17 +64,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final uid = context.read<AuthProvider>().firebaseUser?.uid;
     if (uid != null) {
       await context.read<UserProvider>().updateProfile(
-        uid,
-        _nameCtrl.text.trim(),
-        _roleCtrl.text.trim(),
-        avatarEmoji: _selectedEmoji,
-      );
+            uid,
+            _nameCtrl.text.trim(),
+            _roleCtrl.text.trim(),
+            avatarEmoji: _selectedEmoji,
+          );
     }
 
     if (mounted) {
       setState(() {
         _isEditing = false;
-        _isSaving  = false;
+        _isSaving = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -87,10 +99,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () async {
+              final timer = context.read<TimerProvider>();
+              final user = context.read<UserProvider>();
+              final auth = context.read<AuthProvider>();
               Navigator.pop(ctx);
-              await context.read<TimerProvider>().reset();
-              context.read<UserProvider>().clearUser();
-              await context.read<AuthProvider>().logout();
+              await timer.reset();
+              user.clearUser();
+              await auth.logout();
             },
             child: const Text('Logout'),
           ),
@@ -106,73 +121,84 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setStateDialog) {
-          final authProvider = context.watch<AuthProvider>();
-          
-          return AlertDialog(
-            title: const Text('Hapus Akun', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Tindakan ini tidak bisa dibatalkan. Semua data riwayat fokus, poin, dan koleksi tanaman akan terhapus selamanya.\n\nMasukkan password untuk konfirmasi:'),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: passwordCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.lock_outline),
-                  ),
-                  onChanged: (val) {
-                    setStateDialog(() {}); // update button state
-                  },
+      builder: (ctx) => StatefulBuilder(builder: (context, setStateDialog) {
+        final authProvider = context.watch<AuthProvider>();
+
+        return AlertDialog(
+          title: const Text('Hapus Akun',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                  'Tindakan ini tidak bisa dibatalkan. Semua data riwayat fokus, poin, dan koleksi tanaman akan terhapus selamanya.\n\nMasukkan password untuk konfirmasi:'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.lock_outline),
                 ),
-                if (authProvider.errorMessage != null && isDeleting == false)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Text(
-                      authProvider.errorMessage!,
-                      style: const TextStyle(color: Colors.red, fontSize: 12),
-                    ),
-                  )
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: isDeleting ? null : () => Navigator.pop(ctx),
-                child: const Text('Batal'),
+                onChanged: (val) {
+                  setStateDialog(() {}); // update button state
+                },
               ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                onPressed: (passwordCtrl.text.isEmpty || isDeleting) 
-                    ? null 
-                    : () async {
-                        setStateDialog(() => isDeleting = true);
-                        final auth = context.read<AuthProvider>();
-                        final success = await auth.deleteAccount(passwordCtrl.text);
-                        
-                        if (success && mounted) {
-                          Navigator.pop(ctx);
-                          await context.read<TimerProvider>().reset();
-                          context.read<UserProvider>().clearUser();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Akun berhasil dihapus selamanya.')),
-                          );
-                        } else {
-                          setStateDialog(() => isDeleting = false);
-                        }
-                      },
-                child: isDeleting
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : const Text('Hapus Permanen'),
-              ),
+              if (authProvider.errorMessage != null && isDeleting == false)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(
+                    authProvider.errorMessage!,
+                    style: const TextStyle(color: Colors.red, fontSize: 12),
+                  ),
+                )
             ],
-          );
-        }
-      ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: isDeleting ? null : () => Navigator.pop(ctx),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: (passwordCtrl.text.isEmpty || isDeleting)
+                  ? null
+                  : () async {
+                      setStateDialog(() => isDeleting = true);
+                      final auth = context.read<AuthProvider>();
+                      final timer = context.read<TimerProvider>();
+                      final user = context.read<UserProvider>();
+                      final messenger = ScaffoldMessenger.of(context);
+                      final nav = Navigator.of(ctx);
+                      final success =
+                          await auth.deleteAccount(passwordCtrl.text);
+
+                      if (success) {
+                        nav.pop();
+                        await timer.reset();
+                        user.clearUser();
+                        messenger.showSnackBar(
+                          const SnackBar(
+                              content:
+                                  Text('Akun berhasil dihapus selamanya.')),
+                        );
+                      } else {
+                        setStateDialog(() => isDeleting = false);
+                      }
+                    },
+              child: isDeleting
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                          color: Colors.white, strokeWidth: 2))
+                  : const Text('Hapus Permanen'),
+            ),
+          ],
+        );
+      }),
     );
   }
 
@@ -208,7 +234,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         width: double.infinity,
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [AppColors.primaryDarker, AppColors.primaryLight],
+                            colors: [
+                              AppColors.primaryDarker,
+                              AppColors.primaryLight
+                            ],
                           ),
                         ),
                         padding: const EdgeInsets.fromLTRB(20, 30, 20, 40),
@@ -220,10 +249,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               decoration: BoxDecoration(
                                 color: AppColors.white,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.white, width: 3),
+                                border: Border.all(
+                                    color: AppColors.white, width: 3),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.black.withOpacity(0.15),
+                                    color:
+                                        AppColors.black.withValues(alpha: 0.15),
                                     blurRadius: 12,
                                   ),
                                 ],
@@ -242,7 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Text(
                               user.name,
                               style: const TextStyle(
-                                color: AppColors.white, fontSize: 22,
+                                color: AppColors.white,
+                                fontSize: 22,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -251,7 +283,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppColors.white.withOpacity(0.2),
+                                color: AppColors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(user.role,
@@ -277,7 +309,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: Padding(
                               padding: const EdgeInsets.all(16),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
                                 children: [
                                   _StatItem(
                                       label: 'Poin',
@@ -291,8 +324,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   _divider(),
                                   _StatItem(
                                       label: 'Jam Fokus',
-                                      value:
-                                          (user.totalFocusMinutes / 60).toStringAsFixed(1),
+                                      value: (user.totalFocusMinutes / 60)
+                                          .toStringAsFixed(1),
                                       emoji: '🎯'),
                                 ],
                               ),
@@ -339,8 +372,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                               final isSelected =
                                                   emoji == _selectedEmoji;
                                               return GestureDetector(
-                                                onTap: () => setState(
-                                                    () => _selectedEmoji = emoji),
+                                                onTap: () => setState(() =>
+                                                    _selectedEmoji = emoji),
                                                 child: AnimatedContainer(
                                                   duration: const Duration(
                                                       milliseconds: 200),
@@ -350,14 +383,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                   height: 52,
                                                   decoration: BoxDecoration(
                                                     color: isSelected
-                                                        ? AppColors.backgroundGreenLight
+                                                        ? AppColors
+                                                            .backgroundGreenLight
                                                         : Colors.grey.shade100,
                                                     shape: BoxShape.circle,
                                                     border: Border.all(
                                                       color: isSelected
                                                           ? const Color(
                                                               0xFF2E7D32)
-                                                          : AppColors.transparent,
+                                                          : AppColors
+                                                              .transparent,
                                                       width: 2.5,
                                                     ),
                                                   ),
@@ -390,8 +425,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                                         // Role Dropdown
                                         DropdownButtonFormField<String>(
-                                          initialValue: _roleOptions.contains(
-                                                  _roleCtrl.text)
+                                          initialValue: _roleOptions
+                                                  .contains(_roleCtrl.text)
                                               ? _roleCtrl.text
                                               : _roleOptions.first,
                                           decoration: const InputDecoration(
@@ -420,14 +455,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             const SizedBox(width: 12),
                                             Expanded(
                                               child: ElevatedButton(
-                                                onPressed:
-                                                    _isSaving ? null : _saveEdit,
+                                                onPressed: _isSaving
+                                                    ? null
+                                                    : _saveEdit,
                                                 child: _isSaving
                                                     ? const SizedBox(
-                                                        height: 20, width: 20,
+                                                        height: 20,
+                                                        width: 20,
                                                         child:
                                                             CircularProgressIndicator(
-                                                          color: AppColors.white,
+                                                          color:
+                                                              AppColors.white,
                                                           strokeWidth: 2,
                                                         ),
                                                       )
@@ -450,7 +488,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 child: Padding(
                                   padding: const EdgeInsets.all(16),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const Text('Informasi Akun',
                                           style: TextStyle(
@@ -470,9 +509,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       _InfoTile(
                                           icon: Icons.email_outlined,
                                           label: 'Email',
-                                          value:
-                                              authProvider.firebaseUser?.email ??
-                                                  '-'),
+                                          value: authProvider
+                                                  .firebaseUser?.email ??
+                                              '-'),
                                     ],
                                   ),
                                 ),
@@ -527,16 +566,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            
+
                             // ─── Delete Account ─────────────────────────────
                             SizedBox(
                               width: double.infinity,
                               child: TextButton.icon(
-                                icon: const Icon(Icons.delete_forever, color: Colors.red),
+                                icon: const Icon(Icons.delete_forever,
+                                    color: Colors.red),
                                 label: const Text('Hapus Akun',
-                                    style: TextStyle(fontSize: 16, color: Colors.red, fontWeight: FontWeight.bold)),
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.red,
+                                        fontWeight: FontWeight.bold)),
                                 style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
                                 ),
                                 onPressed: _confirmDeleteAccount,
                               ),
@@ -546,7 +590,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             // Footer
                             Center(
                               child: Text(
-                                '🌿 TouchSomeGrass v1.5.0\nITS Mobile Programming',
+                                '🌿 © 2026 TouchSomeGrass',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     color: Colors.grey.shade400,
@@ -571,7 +615,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 // ─── Sub-widgets ─────────────────────────────────────────────────────────────
 class _StatItem extends StatelessWidget {
   final String label, value, emoji;
-  const _StatItem({required this.label, required this.value, required this.emoji});
+  const _StatItem(
+      {required this.label, required this.value, required this.emoji});
 
   @override
   Widget build(BuildContext context) {
@@ -591,7 +636,8 @@ class _StatItem extends StatelessWidget {
 class _InfoTile extends StatelessWidget {
   final IconData icon;
   final String label, value;
-  const _InfoTile({required this.icon, required this.label, required this.value});
+  const _InfoTile(
+      {required this.icon, required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {

@@ -119,7 +119,7 @@ class _ScannerScreenState extends State<ScannerScreen>
               (permission == LocationPermission.whileInUse ||
                   permission == LocationPermission.always)) {
             Position pos = await Geolocator.getCurrentPosition(
-                desiredAccuracy: LocationAccuracy.medium);
+                locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium));
             List<Placemark> marks =
                 await placemarkFromCoordinates(pos.latitude, pos.longitude);
             if (marks.isNotEmpty) {
@@ -202,10 +202,10 @@ class _ScannerScreenState extends State<ScannerScreen>
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.5)),
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
                     boxShadow: [
                       BoxShadow(
-                          color: AppColors.primary.withOpacity(0.08),
+                          color: AppColors.primary.withValues(alpha: 0.08),
                           blurRadius: 8,
                           offset: const Offset(0, 2))
                     ],
@@ -328,7 +328,7 @@ class _ScannerScreenState extends State<ScannerScreen>
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.15),
+              color: AppColors.primary.withValues(alpha: 0.15),
               blurRadius: 20,
               spreadRadius: 2,
               offset: const Offset(0, 6),
@@ -350,7 +350,7 @@ class _ScannerScreenState extends State<ScannerScreen>
                     Image.file(_image!, fit: BoxFit.cover),
                     if (_isAnalyzing)
                       Container(
-                        color: AppColors.black.withOpacity(0.35),
+                        color: AppColors.black.withValues(alpha: 0.35),
                         child: const Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -375,7 +375,7 @@ class _ScannerScreenState extends State<ScannerScreen>
                   children: [
                     Icon(Icons.camera_alt_outlined,
                         size: 72,
-                        color: AppColors.primary.withOpacity(0.4)),
+                        color: AppColors.primary.withValues(alpha: 0.4)),
                     const SizedBox(height: 16),
                     Text(
                       'Ambil atau pilih foto tanaman',
@@ -407,7 +407,7 @@ class _ScannerScreenState extends State<ScannerScreen>
           color: AppColors.backgroundGreenLight,
           borderRadius: BorderRadius.circular(16),
           border:
-              Border.all(color: AppColors.primary.withOpacity(0.3)),
+              Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: const [
@@ -442,7 +442,7 @@ class _ScannerScreenState extends State<ScannerScreen>
         boxShadow: [
           BoxShadow(
             color: (_isSuccess ? AppColors.primary : Colors.red)
-                .withOpacity(0.1),
+                .withValues(alpha: 0.1),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -455,8 +455,8 @@ class _ScannerScreenState extends State<ScannerScreen>
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: _isSuccess
-                  ? AppColors.primary.withOpacity(0.15)
-                  : Colors.red.withOpacity(0.1),
+                  ? AppColors.primary.withValues(alpha: 0.15)
+                  : Colors.red.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
@@ -487,7 +487,7 @@ class _ScannerScreenState extends State<ScannerScreen>
                     'AI Confidence: ${_confidence!.toStringAsFixed(1)}%',
                     style: TextStyle(
                       fontSize: 10,
-                      color: AppColors.primaryDark.withOpacity(0.7),
+                      color: AppColors.primaryDark.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w600,
                     ),
                   ),

@@ -60,7 +60,13 @@ class TouchSomeGrassApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => CommunityProvider()),
-        ChangeNotifierProvider(create: (_) => AlbumProvider()),
+        ChangeNotifierProxyProvider<AuthProvider, AlbumProvider>(
+          create: (_) => AlbumProvider(),
+          update: (_, auth, album) {
+            album!.updateUid(auth.firebaseUser?.uid);
+            return album;
+          },
+        ),
         ChangeNotifierProvider(create: (_) => TimerProvider()),
       ],
       child: MaterialApp(

@@ -56,3 +56,6 @@ flutter:
     - assets/images/
     - assets/audio/       
     - assets/models/
+
+dependency_overrides:
+  native_toolchain_c: ^0.19.1

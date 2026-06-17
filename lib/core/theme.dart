@@ -55,6 +55,17 @@ class AppTheme {
         elevation: 0,
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
+        titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.white, fontFamily: 'Roboto'),
+      ),
+      textTheme: const TextTheme(
+        headlineLarge: TextStyle(fontWeight: FontWeight.w700, color: AppColors.black87),
+        headlineMedium: TextStyle(fontWeight: FontWeight.w700, color: AppColors.black87),
+        headlineSmall: TextStyle(fontWeight: FontWeight.w700, color: AppColors.black87),
+        titleLarge: TextStyle(fontWeight: FontWeight.w600, color: AppColors.black87),
+        titleMedium: TextStyle(fontWeight: FontWeight.w600, color: AppColors.black87),
+        bodyLarge: TextStyle(color: AppColors.black87),
+        bodyMedium: TextStyle(color: AppColors.black87),
+        labelLarge: TextStyle(color: AppColors.black87, fontWeight: FontWeight.w500),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

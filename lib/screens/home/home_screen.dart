@@ -58,8 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => WillPopScope(
-        onWillPop: () async => false,
+      builder: (ctx) => PopScope(
+        canPop: false,
         child: AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Row(children: [
@@ -107,8 +107,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: CustomScrollView(
+              slivers: [
             SliverAppBar(
               expandedHeight: 160,
               floating: false,
@@ -131,18 +134,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              const Text('Selamat datang,', style: TextStyle(color: AppColors.white70, fontSize: 13, fontWeight: FontWeight.w500)),
+                              Text('Selamat datang,', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: AppColors.white70)),
                               const SizedBox(height: 2),
-                              Text(user?.name ?? '...', style: const TextStyle(color: AppColors.white, fontSize: 24, fontWeight: FontWeight.w700, height: 1.1), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              Text(user?.name ?? '...', style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: AppColors.white, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
                             ],
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                           decoration: BoxDecoration(
-                            color: AppColors.white.withOpacity(0.18),
+                            color: AppColors.white.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: AppColors.white.withOpacity(0.3)),
+                            border: Border.all(color: AppColors.white.withValues(alpha: 0.3)),
                           ),
                           child: Row(children: [
                             const Text('⭐', style: TextStyle(fontSize: 15)),
@@ -212,8 +215,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 }
 
 // ─── Stats Row ────────────────────────────────────────────────────────────────
@@ -245,7 +250,7 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [BoxShadow(color: AppColors.black.withOpacity(0.04), blurRadius: 12, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
@@ -296,7 +301,7 @@ class _FocusTimerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: AppColors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, 6))],
+        boxShadow: [BoxShadow(color: AppColors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 6))],
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -420,9 +425,8 @@ class _FocusTimerCard extends StatelessWidget {
             ]),
             Slider(
               value: timer.targetMinutes.toDouble(),
-              min: 60,
+              min: 30,
               max: 480,
-              divisions: 14,
               label: targetLabel,
               activeColor: AppColors.primaryDark,
               onChanged: (val) => context.read<TimerProvider>().setTarget(val),
@@ -430,15 +434,21 @@ class _FocusTimerCard extends StatelessWidget {
             // Pilihan cepat
             Wrap(
               spacing: 8,
-              children: [1, 2, 3, 4, 6, 8].map((h) {
-                final min = h * 60;
-                final isSelected = timer.targetMinutes == min;
+              children: [
+                {'label': '30m', 'min': 30.0},
+                {'label': '1 jam', 'min': 60.0},
+                {'label': '2 jam', 'min': 120.0},
+                {'label': '4 jam', 'min': 240.0},
+                {'label': '8 jam', 'min': 480.0},
+              ].map((opt) {
+                final min = opt['min'] as double;
+                final isSelected = timer.targetMinutes == min.toInt();
                 return ChoiceChip(
-                  label: Text('$h jam'),
+                  label: Text(opt['label'] as String),
                   selected: isSelected,
                   selectedColor: AppColors.primary,
                   labelStyle: TextStyle(color: isSelected ? AppColors.white : null, fontSize: 12),
-                  onSelected: (_) => context.read<TimerProvider>().setTarget(min.toDouble()),
+                  onSelected: (_) => context.read<TimerProvider>().setTarget(min),
                 );
               }).toList(),
             ),
@@ -551,7 +561,7 @@ class _RetroMusicPlayer extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(color: AppColors.primary.withOpacity(0.3), blurRadius: 20, spreadRadius: 2),
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 20, spreadRadius: 2),
         ],
       ),
       child: Padding(
@@ -562,9 +572,9 @@ class _RetroMusicPlayer extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.2),
+                color: AppColors.primary.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.primary.withOpacity(0.4)),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
               ),
               child: const Text('📻', style: TextStyle(fontSize: 20)),
             ),
@@ -577,7 +587,7 @@ class _RetroMusicPlayer extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: isPlaying ? AppColors.primary.withOpacity(0.2) : AppColors.white.withOpacity(0.1),
+                color: isPlaying ? AppColors.primary.withValues(alpha: 0.2) : AppColors.white.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: isPlaying ? AppColors.primary : AppColors.white30),
               ),
@@ -639,7 +649,7 @@ class _RetroMusicPlayer extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.primary,
-                    boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.5), blurRadius: 12)],
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 12)],
                   ),
                   child: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: AppColors.white, size: 28),
                 ),
@@ -673,7 +683,7 @@ class _RetroMusicPlayer extends StatelessWidget {
                     width: 76,
                     margin: const EdgeInsets.only(right: 10),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary.withOpacity(0.2) : AppColors.white.withOpacity(0.07),
+                      color: isSelected ? AppColors.primary.withValues(alpha: 0.2) : AppColors.white.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isSelected ? AppColors.primary : AppColors.white24,
@@ -713,7 +723,7 @@ class _VideoThumbnailCard extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: isSelected ? AppColors.primaryDark : AppColors.transparent, width: 2),
-          boxShadow: [BoxShadow(color: AppColors.black.withOpacity(0.08), blurRadius: 8, offset: const Offset(0, 4))],
+          boxShadow: [BoxShadow(color: AppColors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 4))],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
@@ -723,7 +733,7 @@ class _VideoThumbnailCard extends StatelessWidget {
               height: 140, width: double.infinity, fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(height: 140, color: AppColors.backgroundGreenLight, alignment: Alignment.center, child: const Icon(Icons.play_circle_fill, color: AppColors.primaryDark, size: 40)),
             ),
-            Positioned.fill(child: Container(color: AppColors.black.withOpacity(0.25))),
+            Positioned.fill(child: Container(color: AppColors.black.withValues(alpha: 0.25))),
             Positioned(left: 8, top: 8, child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               decoration: BoxDecoration(color: AppColors.black54, borderRadius: BorderRadius.circular(20)),
@@ -739,7 +749,7 @@ class _VideoThumbnailCard extends StatelessWidget {
               decoration: const BoxDecoration(color: AppColors.primaryDark, shape: BoxShape.circle),
               child: const Icon(Icons.check, color: AppColors.white, size: 12),
             )),
-            Positioned.fill(child: Center(child: Icon(Icons.play_circle_outline, color: AppColors.white.withOpacity(0.85), size: 36))),
+            Positioned.fill(child: Center(child: Icon(Icons.play_circle_outline, color: AppColors.white.withValues(alpha: 0.85), size: 36))),
           ]),
         ),
       ),
@@ -758,7 +768,7 @@ class _YoutubeOpenCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: AppColors.black.withOpacity(0.06), blurRadius: 10, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.black.withValues(alpha: 0.06), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -839,7 +849,7 @@ class _ArticleCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: AppColors.black.withOpacity(0.05), blurRadius: 14, offset: const Offset(0, 6))],
+        boxShadow: [BoxShadow(color: AppColors.black.withValues(alpha: 0.05), blurRadius: 14, offset: const Offset(0, 6))],
       ),
       child: Material(
         color: AppColors.transparent,
@@ -853,7 +863,7 @@ class _ArticleCard extends StatelessWidget {
               content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
                   child: Text(article['category']!, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(height: 14),
@@ -867,14 +877,14 @@ class _ArticleCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                 width: 46, height: 46,
-                decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
                 alignment: Alignment.center,
                 child: Text(article['emoji']!, style: const TextStyle(fontSize: 26)),
               ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
                 child: Text(article['category']!, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.3)),
               ),
               const SizedBox(height: 8),

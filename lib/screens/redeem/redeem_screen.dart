@@ -205,7 +205,7 @@ class RedeemScreen extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.white.withOpacity(0.25),
+                  color: AppColors.white.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Row(
@@ -345,7 +345,7 @@ class _RewardCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: reward.color.withOpacity(0.1),
+                      color: reward.color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(reward.emoji,
@@ -405,7 +405,7 @@ class _RewardCard extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: canAfford
-                      ? reward.color.withOpacity(0.1)
+                      ? reward.color.withValues(alpha: 0.1)
                       : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(20),
                 ),
