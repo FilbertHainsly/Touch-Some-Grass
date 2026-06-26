@@ -5,6 +5,7 @@ import '../../providers/user_provider.dart';
 import '../../providers/timer_provider.dart';
 import 'youtube_player_screen.dart';
 import '../../core/theme.dart';
+import '../shop/shop_screen.dart' as shop;
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -140,18 +141,23 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                          decoration: BoxDecoration(
-                            color: AppColors.white.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: AppColors.white.withValues(alpha: 0.3)),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(context, MaterialPageRoute(builder: (_) => const shop.ShopScreen()));
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                            decoration: BoxDecoration(
+                              color: AppColors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: AppColors.white.withValues(alpha: 0.3)),
+                            ),
+                            child: Row(children: [
+                              const Text('⭐', style: TextStyle(fontSize: 15)),
+                              const SizedBox(width: 6),
+                              Text('${user?.points ?? 0} pts', style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: 13)),
+                            ]),
                           ),
-                          child: Row(children: [
-                            const Text('⭐', style: TextStyle(fontSize: 15)),
-                            const SizedBox(width: 6),
-                            Text('${user?.points ?? 0} pts', style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w700, fontSize: 13)),
-                          ]),
                         ),
                       ],
                     ),

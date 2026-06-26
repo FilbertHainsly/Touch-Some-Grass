@@ -11,6 +11,7 @@ import 'providers/user_provider.dart';
 import 'providers/community_provider.dart';
 import 'providers/album_provider.dart';
 import 'providers/timer_provider.dart';
+import 'providers/shop_provider.dart';
 import 'services/ml_service.dart';
 import 'services/plant_database_service.dart';
 import 'screens/auth/login_screen.dart';
@@ -65,6 +66,13 @@ class TouchSomeGrassApp extends StatelessWidget {
           update: (_, auth, album) {
             album!.updateUid(auth.firebaseUser?.uid);
             return album;
+          },
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, ShopProvider>(
+          create: (_) => ShopProvider(),
+          update: (_, auth, shop) {
+            shop!.updateUid(auth.firebaseUser?.uid);
+            return shop;
           },
         ),
         ChangeNotifierProvider(create: (_) => TimerProvider()),

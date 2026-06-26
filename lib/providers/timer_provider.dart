@@ -20,7 +20,7 @@ const List<Map<String, String>> kMusicVibes = [
   {'label': 'Rock',    'emoji': '🎸', 'file': 'audio/roxkmusic_sample.mp3'},
   {'label': 'Classic', 'emoji': '🎻', 'file': 'audio/classicmusic_sample.mp3'},
   {'label': 'J-Pop',   'emoji': '🌸', 'file': 'audio/jpopmusic_sample.mp3'},
-  {'label': 'Jazz',    'emoji': '🎷', 'file': 'audio/jjmusic_sample.mp3'},
+  {'label': 'Jedag Jedug', 'emoji': '🔊', 'file': 'audio/jjmusic_sample.mp3'},
 ];
 
 enum TimerState { idle, running, stopped }

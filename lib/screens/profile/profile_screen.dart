@@ -5,6 +5,8 @@ import '../../providers/user_provider.dart';
 import '../../providers/timer_provider.dart';
 import '../redeem/redeem_screen.dart';
 import '../../core/theme.dart';
+import '../../providers/shop_provider.dart';
+import '../../models/shop_data.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -206,7 +208,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
     final authProvider = context.watch<AuthProvider>();
+    final shopProvider = context.watch<ShopProvider>();
     final user = userProvider.user;
+
+    CosmeticItem? activeFrame;
+    if (shopProvider.activeFrame != null) {
+      activeFrame = kCosmetics.firstWhere((c) => c.id == shopProvider.activeFrame, orElse: () => kCosmetics.first);
+    }
+    
+    CosmeticItem? activeTitle;
+    if (shopProvider.activeTitle != null) {
+      activeTitle = kCosmetics.firstWhere((c) => c.id == shopProvider.activeTitle, orElse: () => kCosmetics.first);
+    }
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
@@ -245,28 +258,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             // ── Avatar Emoji ───────────────────────────────
                             Container(
-                              width: 90, height: 90,
+                              width: 100, height: 100,
                               decoration: BoxDecoration(
-                                color: AppColors.white,
+                                color: activeFrame != null ? activeFrame.colorHint?.withOpacity(0.2) : AppColors.white,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                    color: AppColors.white, width: 3),
+                                    color: activeFrame != null ? (activeFrame.colorHint ?? AppColors.white) : AppColors.white, 
+                                    width: activeFrame != null ? 5 : 3),
                                 boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        AppColors.black.withValues(alpha: 0.15),
-                                    blurRadius: 12,
-                                  ),
+                                  if (activeFrame != null)
+                                    BoxShadow(
+                                      color: (activeFrame.colorHint ?? Colors.black).withOpacity(0.5),
+                                      blurRadius: 20,
+                                      spreadRadius: 5,
+                                    )
+                                  else
+                                    BoxShadow(
+                                      color: AppColors.black.withOpacity(0.15),
+                                      blurRadius: 12,
+                                    ),
                                 ],
                               ),
-                              // [BARU] Tampilkan avatarEmoji, bukan inisial huruf
-                              child: Center(
-                                child: Text(
-                                  user.avatarEmoji.isNotEmpty
-                                      ? user.avatarEmoji
-                                      : '🌿',
-                                  style: const TextStyle(fontSize: 44),
-                                ),
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Text(
+                                    user.avatarEmoji.isNotEmpty ? user.avatarEmoji : '🌿',
+                                    style: const TextStyle(fontSize: 44),
+                                  ),
+                                  if (activeFrame != null)
+                                    Positioned(
+                                      bottom: -5,
+                                      child: Text(activeFrame.emoji, style: const TextStyle(fontSize: 24)),
+                                    ),
+                                ],
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -278,6 +303,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
+                            if (activeTitle != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4.0),
+                                child: Text(
+                                  '${activeTitle.emoji} ${activeTitle.name}',
+                                  style: TextStyle(
+                                    color: activeTitle.colorHint ?? AppColors.white70,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
                             const SizedBox(height: 4),
                             Container(
                               padding: const EdgeInsets.symmetric(
@@ -517,6 +554,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                               const SizedBox(height: 16),
+
+                              // ─── Virtual Garden ────────────────────────────
+                              if (shopProvider.ownedPlants.isNotEmpty) ...[
+                                Row(
+                                  children: [
+                                    const Text('Virtual Garden', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)),
+                                      child: Text('${shopProvider.ownedPlants.toSet().length}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                    )
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                Card(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Wrap(
+                                      spacing: 16,
+                                      runSpacing: 16,
+                                      children: shopProvider.ownedPlants.toSet().map((pid) {
+                                        final count = shopProvider.ownedPlants.where((id) => id == pid).length;
+                                        final plant = kGachaPool.firstWhere((p) => p.id == pid, orElse: () => kGachaPool.first);
+                                        Color glowColor = Colors.grey;
+                                        switch (plant.rarity) {
+                                          case Rarity.common: glowColor = Colors.grey; break;
+                                          case Rarity.rare: glowColor = Colors.blue; break;
+                                          case Rarity.epic: glowColor = Colors.purple; break;
+                                          case Rarity.legendary: glowColor = Colors.amber; break;
+                                        }
+                                        return Tooltip(
+                                          message: plant.name,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: glowColor.withValues(alpha: 0.1),
+                                              border: Border.all(color: glowColor.withValues(alpha: 0.5)),
+                                            ),
+                                            child: plant.imagePath != null
+                                                ? ClipOval(
+                                                    child: Image.asset(
+                                                      plant.imagePath!,
+                                                      width: 32,
+                                                      height: 32,
+                                                      fit: BoxFit.cover,
+                                                    ),
+                                                  )
+                                                : Text(plant.emoji, style: const TextStyle(fontSize: 32)),
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
 
                               // ─── [BARU] Tombol Katalog Tukar Poin ────────
                               SizedBox(
